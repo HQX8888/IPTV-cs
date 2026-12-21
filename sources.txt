@@ -8,8 +8,10 @@
 # ============================================================
 
 # --- m3u 格式源示例 ---
-https://example.com/playlist1.m3u
-https://example.com/playlist2.m3u
+# https://example.com/playlist1.m3u
+# https://example.com/playlist2.m3u
 
 # --- txt 格式源示例 ---
-https://example.com/live_list.txt
+# https://example.com/live_list.txt
+# ============================================================
+https://tvv.tw/github.com/fafa002/yf2025/blob/main/yiyifafa.txt
