@@ -32,6 +32,8 @@ jobs:
       # 1) 检出仓库
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0     # 拉取完整历史，减少后续 rebase 出问题的概率
 
       # 2) 安装 Python
       - name: Set up Python
@@ -48,7 +50,7 @@ jobs:
       - name: Run speed test and merge
         run: python .github/workflows/iptv.py
 
-      # 5) 提交结果
+      # 5) 提交并推送结果
       - name: Commit and push
         run: |
           git config --global user.name "GitHub Actions"
@@ -60,7 +62,13 @@ jobs:
           # 没变更就不提交，避免失败
           if git diff --cached --quiet; then
             echo "无变更，跳过提交"
-          else
-            git commit -m "自动测速合并：$(date +'%Y-%m-%d %H:%M:%S')"
-            git push
+            exit 0
           fi
+
+          git commit -m "自动测速合并：$(date +'%Y-%m-%d %H:%M:%S')"
+
+          # 推送前先同步远程最新，避免非快进推送被拒
+          # -X theirs：rebase 冲突时采用本地（刚生成的）版本
+          git pull --rebase -X theirs origin main
+
+          git push
