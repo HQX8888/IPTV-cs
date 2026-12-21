@@ -36,8 +36,10 @@ Actions 页面找到 IPTV Test and Merge，点 Run workflow 手动跑一次，�
 
 🔗 订阅地址
 text
-https://raw.githubusercontent.com/你的用户名/你的仓库/main/best_sorted.m3u。
-https://raw.githubusercontent.com/你的用户名/你的仓库/main/best_sorted.txt。
+https://raw.githubusercontent.com/你的用户名/你的仓库/main/best_sorted.m3u
+
+https://raw.githubusercontent.com/你的用户名/你的仓库/main/best_sorted.txt
+
 .m3u：VLC、APTV、TiviMate 等通用播放器。
 
 .txt：TVBox、DIYP、超级直播等吃 #genre# 的空壳软件。
