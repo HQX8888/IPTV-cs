@@ -1,17 +1,16 @@
 # ============================================================
-# 直播源地址清单
+# 源地址清单
 # 规则：
-#   1. 每行一个远程地址（m3u 或 txt 均支持，脚本自动识别）
-#   2. 以 # 开头的行会被忽略，可写注释
-#   3. 空行会被忽略
-#   4. 修改后提交，下次定时任务或手动触发即生效
+#   1. 名字|URL  （推荐，名字里可以带逗号）
+#   2. 名字,URL  （兼容，名字里不能有逗号）
+#   3. 纯 URL    （兼容旧写法，日志显示为"未命名源"）
+#   4. # 开头是注释，空行忽略
 # ============================================================
 
-# --- m3u 格式源示例 ---
-# https://example.com/playlist1.m3u
-# https://example.com/playlist2.m3u
-
-# --- txt 格式源示例 ---
-# https://example.com/live_list.txt
+# 示例
+# yiyifafa大合集|https://tvv.tw/raw.githubusercontent.com/fafa002/yf2025/main/yiyifafa.txt
+# 备用源A|https://raw.githubusercontent.com/xxx/yyy/main/source1.txt
+# 备用源B|https://raw.githubusercontent.com/xxx/yyy/main/source2.txt
+# https://raw.githubusercontent.com/zzz/www/main/old.txt
 # ============================================================
-https://tvv.tw/raw.githubusercontent.com/fafa002/yf2025/main/yiyifafa.txt
+yiyifafa|https://tvv.tw/raw.githubusercontent.com/fafa002/yf2025/main/yiyifafa.txt
