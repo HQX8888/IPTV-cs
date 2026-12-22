@@ -1,11 +1,11 @@
 # ============================================================
-# IPTV 直播源自动测速合并脚本（同时输出 m3u + txt）
+# IPTV 直播源自动测速合并脚本（严格版）
 #
-# 修复低速误杀：
-#   - MIN_SPEED_KB 从 100 降到 20
-#   - READ_BYTES 从 100KB 降到 8KB
-#   - 读到不满 READ_BYTES 时（m3u8 索引等小文件）不按速度判，
-#     只要 HTTP 200 且内容非空就通过
+# 相对上一版收紧的地方：
+#   - MIN_SPEED_KB 从 20 提到 80
+#   - READ_BYTES 从 8KB 提到 50KB
+#   - 小文件（m3u8 索引）不再直接通过，改为解析第一个分片
+#     并验证分片能返回 200，索引在但分片挂的直接淘汰
 # ============================================================
 
 import asyncio
@@ -22,10 +22,10 @@ SOURCES_FILE = "sources.txt"
 OUTPUT_M3U = "best_sorted.m3u"
 OUTPUT_TXT = "best_sorted.txt"
 
-MIN_SPEED_KB = 20                     # 最低速度阈值（从 100 降到 20）
+MIN_SPEED_KB = 80                     # 最低速度阈值（20 → 80，更严格）
 TIMEOUT = 15                          # 单条测速超时（秒）
-CONCURRENCY = 80                      # 并发数
-READ_BYTES = 8192                     # 测速读取字节数（8KB，减小）
+CONCURRENCY = 60                      # 并发数
+READ_BYTES = 50 * 1024                # 测速读取字节数（8KB → 50KB）
 
 HEADERS = {
     "User-Agent": (
@@ -40,6 +40,7 @@ FAIL_REASONS = {
     "http_status": 0,
     "timeout": 0,
     "low_speed": 0,
+    "seg_fail": 0,      # 新增：索引在但分片不可达
     "other": 0,
 }
 
@@ -66,7 +67,6 @@ async def download_source(session, url):
 def parse_m3u(text, base_url):
     entries = []
     extinf = None
-
     for line in [l.strip() for l in text.splitlines() if l.strip()]:
         if line.startswith("#EXTINF"):
             extinf = line
@@ -74,52 +74,39 @@ def parse_m3u(text, base_url):
             continue
         else:
             url = line if line.startswith("http") else urljoin(base_url, line)
-
             if extinf and "," in extinf:
                 name = extinf.rsplit(",", 1)[-1].strip()
             else:
                 name = "Unknown"
-
             group = "未分组"
             if extinf:
-                patterns = [
+                for pat in [
                     r'group-title="([^"]*)"',
                     r"group-title='([^']*)'",
                     r'tvg-group="([^"]*)"',
                     r"tvg-group='([^']*)'",
-                    r'tvg-logo-group="([^"]*)"',
-                ]
-                for pat in patterns:
+                ]:
                     gm = re.search(pat, extinf)
                     if gm and gm.group(1).strip():
                         group = gm.group(1).strip()
                         break
-
             entries.append({
-                "name": name,
-                "url": url,
-                "extinf": extinf or "",
-                "group": group,
+                "name": name, "url": url,
+                "extinf": extinf or "", "group": group,
             })
             extinf = None
-
     return entries
 
 
 # ---------------------- 解析 txt ----------------------
 
 def parse_txt(text, base_url):
-    """
-    分组标记只认行尾的 ,genre# / ,#genre#，避免 URL 含 genre# 的频道行被误判。
-    """
     entries = []
     group = "未分组"
-
     for raw in text.splitlines():
         line = raw.strip()
         if not line:
             continue
-
         if re.search(r"[,，|]\s*#?genre#\s*$", line, re.IGNORECASE):
             m = re.match(r"^\s*(.*?)\s*[,，|]\s*#?genre#", line, re.IGNORECASE)
             if m:
@@ -127,10 +114,8 @@ def parse_txt(text, base_url):
                 if g and not g.startswith("#"):
                     group = g
             continue
-
         if line.startswith("#"):
             continue
-
         parts = re.split(r"[,|]\s*", line, maxsplit=1)
         if len(parts) == 2 and parts[1].startswith("http"):
             name, url = parts[0].strip(), parts[1].strip()
@@ -138,17 +123,13 @@ def parse_txt(text, base_url):
             name, url = "未命名", line
         else:
             continue
-
         if not url.startswith("http"):
             url = urljoin(base_url, url)
-
         entries.append({
-            "name": name,
-            "url": url,
+            "name": name, "url": url,
             "extinf": f'#EXTINF:-1 group-title="{group}",{name}',
             "group": group,
         })
-
     return entries
 
 
@@ -160,15 +141,26 @@ def parse_source(text, base_url):
     return parse_txt(text, base_url)
 
 
-# ---------------------- 单条测速（修复低速误杀） ----------------------
+# ---------------------- 从 m3u8 提取第一个分片 ----------------------
+
+def extract_segment(m3u8_text, base_url):
+    for line in m3u8_text.splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            return urljoin(base_url, line)
+    return None
+
+
+# ---------------------- 单条测速（严格版） ----------------------
 
 async def test_stream(session, entry):
     """
-    关键逻辑：
-      - 读到的不满 READ_BYTES，说明是小文件（m3u8 索引等）
-        → 只要 HTTP 200 且内容非空就通过，不按速度判
-      - 读满 READ_BYTES，是真正的流
-        → 按速度判断，低于 MIN_SPEED_KB 才判低速
+    严格逻辑：
+      - 读到不满 READ_BYTES 且内容是 #EXTM3U 开头：m3u8 索引
+        → 解析第一个分片，验证分片返回 200 且能读到数据
+        → 分片挂的索引直接淘汰（seg_fail）
+      - 读到不满 READ_BYTES 但不是索引：小文本/错误页 → 淘汰
+      - 读满 READ_BYTES：真流 → 按 80 KB/s 判
     """
     try:
         start = asyncio.get_event_loop().time()
@@ -189,18 +181,49 @@ async def test_stream(session, entry):
                 FAIL_REASONS["other"] += 1
                 return None
 
-            # 小文件（如 m3u8 索引）：读到的不满 READ_BYTES
-            # 不按速度判，只要 HTTP 200 且有内容就通过
-            if len(chunk) < READ_BYTES:
-                entry["speed"] = 999.0     # 小文件给高分，排在前面
+            # 情况 1：读到不满，且以 #EXTM3U 开头 → m3u8 索引
+            if len(chunk) < READ_BYTES and chunk.lstrip().startswith(b"#EXTM3U"):
+                text = chunk.decode("utf-8", errors="ignore")
+                seg_url = extract_segment(text, str(resp.url))
+                if not seg_url:
+                    FAIL_REASONS["seg_fail"] += 1
+                    return None
+                # 验证分片可达（只读 1KB，不测速）
+                try:
+                    async with session.get(
+                        seg_url,
+                        timeout=aiohttp.ClientTimeout(total=TIMEOUT),
+                        headers=HEADERS,
+                        allow_redirects=True,
+                    ) as r2:
+                        if r2.status not in (200, 206):
+                            FAIL_REASONS["seg_fail"] += 1
+                            return None
+                        test_chunk = await r2.content.read(1024)
+                        if not test_chunk:
+                            FAIL_REASONS["seg_fail"] += 1
+                            return None
+                except asyncio.TimeoutError:
+                    FAIL_REASONS["seg_fail"] += 1
+                    return None
+                except Exception:
+                    FAIL_REASONS["seg_fail"] += 1
+                    return None
+
+                # 索引 + 分片都可达，给中等分
+                entry["speed"] = 100.0
                 entry["latency"] = elapsed
                 return entry
 
-            # 读满了，是真正的流，按速度判
-            if elapsed <= 0:
+            # 情况 2：读到不满，但不是 m3u8 索引 → 小文本/错误页，淘汰
+            if len(chunk) < READ_BYTES:
                 FAIL_REASONS["other"] += 1
                 return None
 
+            # 情况 3：读满，真流，按速度判
+            if elapsed <= 0:
+                FAIL_REASONS["other"] += 1
+                return None
             speed = len(chunk) / elapsed / 1024
             if speed < MIN_SPEED_KB:
                 FAIL_REASONS["low_speed"] += 1
@@ -314,6 +337,7 @@ async def main():
             f"[失败原因] HTTP状态异常={FAIL_REASONS['http_status']} "
             f"超时={FAIL_REASONS['timeout']} "
             f"低速={FAIL_REASONS['low_speed']} "
+            f"分片失败={FAIL_REASONS['seg_fail']} "
             f"其他={FAIL_REASONS['other']}"
         )
 
