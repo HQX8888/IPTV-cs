@@ -1,11 +1,10 @@
 # ============================================================
-# IPTV 直播源自动测速合并脚本（严格版）
+# IPTV 直播源自动测速合并脚本（严格版 + 保留原分组顺序）
 #
-# 相对上一版收紧的地方：
-#   - MIN_SPEED_KB 从 20 提到 80
-#   - READ_BYTES 从 8KB 提到 50KB
-#   - 小文件（m3u8 索引）不再直接通过，改为解析第一个分片
-#     并验证分片能返回 200，索引在但分片挂的直接淘汰
+# 相对上一版新增：
+#   - 记录原文件的分组出现顺序
+#   - write_txt 按原分组顺序输出，不再按"分组最快源速度"排序
+#   - 分组内条目仍按速度降序
 # ============================================================
 
 import asyncio
@@ -22,10 +21,10 @@ SOURCES_FILE = "sources.txt"
 OUTPUT_M3U = "best_sorted.m3u"
 OUTPUT_TXT = "best_sorted.txt"
 
-MIN_SPEED_KB = 80                     # 最低速度阈值（20 → 80，更严格）
+MIN_SPEED_KB = 80                     # 最低速度阈值
 TIMEOUT = 15                          # 单条测速超时（秒）
 CONCURRENCY = 60                      # 并发数
-READ_BYTES = 50 * 1024                # 测速读取字节数（8KB → 50KB）
+READ_BYTES = 50 * 1024                # 测速读取字节数（50KB）
 
 HEADERS = {
     "User-Agent": (
@@ -40,7 +39,7 @@ FAIL_REASONS = {
     "http_status": 0,
     "timeout": 0,
     "low_speed": 0,
-    "seg_fail": 0,      # 新增：索引在但分片不可达
+    "seg_fail": 0,
     "other": 0,
 }
 
@@ -154,14 +153,6 @@ def extract_segment(m3u8_text, base_url):
 # ---------------------- 单条测速（严格版） ----------------------
 
 async def test_stream(session, entry):
-    """
-    严格逻辑：
-      - 读到不满 READ_BYTES 且内容是 #EXTM3U 开头：m3u8 索引
-        → 解析第一个分片，验证分片返回 200 且能读到数据
-        → 分片挂的索引直接淘汰（seg_fail）
-      - 读到不满 READ_BYTES 但不是索引：小文本/错误页 → 淘汰
-      - 读满 READ_BYTES：真流 → 按 80 KB/s 判
-    """
     try:
         start = asyncio.get_event_loop().time()
         async with session.get(
@@ -188,7 +179,6 @@ async def test_stream(session, entry):
                 if not seg_url:
                     FAIL_REASONS["seg_fail"] += 1
                     return None
-                # 验证分片可达（只读 1KB，不测速）
                 try:
                     async with session.get(
                         seg_url,
@@ -210,12 +200,11 @@ async def test_stream(session, entry):
                     FAIL_REASONS["seg_fail"] += 1
                     return None
 
-                # 索引 + 分片都可达，给中等分
                 entry["speed"] = 100.0
                 entry["latency"] = elapsed
                 return entry
 
-            # 情况 2：读到不满，但不是 m3u8 索引 → 小文本/错误页，淘汰
+            # 情况 2：读到不满但不是索引 → 小文本/错误页，淘汰
             if len(chunk) < READ_BYTES:
                 FAIL_REASONS["other"] += 1
                 return None
@@ -257,17 +246,32 @@ def write_m3u(entries, now_str):
             f.write(e["url"] + "\n")
 
 
-# ---------------------- 写 txt ----------------------
+# ---------------------- 写 txt（保留原分组顺序） ----------------------
 
-def write_txt(entries, now_str):
+def write_txt(entries, now_str, group_order=None):
+    """
+    按分组输出 TVBox / DIYP 格式。
+    - group_order 不为 None：分组之间按原文件顺序输出
+    - 分组内部：条目按 ok 列表顺序（即速度降序）
+    - 测速后没有可用源的分组不输出
+    """
     groups = defaultdict(list)
     for e in entries:
         groups[e.get("group") or "未分组"].append(e)
 
+    if group_order:
+        ordered = [g for g in group_order if g in groups]
+        for g in list(groups.keys()):
+            if g not in ordered:
+                ordered.append(g)
+    else:
+        ordered = list(groups.keys())
+
     with open(OUTPUT_TXT, "w", encoding="utf-8") as f:
         f.write("更新时间,#genre#\n")
         f.write(f"📅 {now_str} 可用{len(entries)}条,http://0.0.0.0/\n")
-        for group, items in groups.items():
+        for group in ordered:
+            items = groups[group]
             safe_group = group.replace(",", " ").strip() or "未分组"
             f.write(f"{safe_group},#genre#\n")
             for e in items:
@@ -307,6 +311,16 @@ async def main():
         print(f"[分组统计] 共 {len(group_counts)} 个分组，前 20 个：")
         for g, cnt in group_counts.most_common(20):
             print(f"    {g}: {cnt}")
+
+        # 1.6) 记录原文件分组出现顺序（关键：用于输出时保持原顺序）
+        group_order = []
+        group_set = set()
+        for e in all_entries:
+            g = e.get("group") or "未分组"
+            if g not in group_set:
+                group_set.add(g)
+                group_order.append(g)
+        print(f"[分组顺序] 原文件顺序：{group_order[:15]}{'...' if len(group_order) > 15 else ''}")
 
         # 2) URL 去重
         seen = set()
@@ -354,7 +368,7 @@ async def main():
         # 6) 输出
         write_m3u(ok, now_str)
         print(f"[完成] 已写入 {OUTPUT_M3U}")
-        write_txt(ok, now_str)
+        write_txt(ok, now_str, group_order)
         print(f"[完成] 已写入 {OUTPUT_TXT}")
 
 
