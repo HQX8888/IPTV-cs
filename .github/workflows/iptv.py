@@ -1,11 +1,11 @@
 # ============================================================
 # IPTV 直播源自动测速合并脚本（同时输出 m3u + txt）
 #
-# 修复：
-#   - 分组识别：只认行尾的 ,genre# / ,#genre#，避免 URL 含 genre#
-#     的频道行被误判为分组行而丢失
-#   - 分组提取支持多种引号、多种属性名
-#   - 日志输出分组统计，方便确认
+# 修复低速误杀：
+#   - MIN_SPEED_KB 从 100 降到 20
+#   - READ_BYTES 从 100KB 降到 8KB
+#   - 读到不满 READ_BYTES 时（m3u8 索引等小文件）不按速度判，
+#     只要 HTTP 200 且内容非空就通过
 # ============================================================
 
 import asyncio
@@ -22,10 +22,10 @@ SOURCES_FILE = "sources.txt"
 OUTPUT_M3U = "best_sorted.m3u"
 OUTPUT_TXT = "best_sorted.txt"
 
-MIN_SPEED_KB = 100
-TIMEOUT = 20
-CONCURRENCY = 80
-READ_BYTES = 1024 * 100
+MIN_SPEED_KB = 20                     # 最低速度阈值（从 100 降到 20）
+TIMEOUT = 15                          # 单条测速超时（秒）
+CONCURRENCY = 80                      # 并发数
+READ_BYTES = 8192                     # 测速读取字节数（8KB，减小）
 
 HEADERS = {
     "User-Agent": (
@@ -110,9 +110,7 @@ def parse_m3u(text, base_url):
 
 def parse_txt(text, base_url):
     """
-    解析 TVBox / DIYP 风格的 txt。
-    分组标记只认行尾的 ,genre# / ,#genre# / ，#genre#（允许空格）。
-    URL 里含 genre# 的频道行不会被误判为分组行。
+    分组标记只认行尾的 ,genre# / ,#genre#，避免 URL 含 genre# 的频道行被误判。
     """
     entries = []
     group = "未分组"
@@ -122,7 +120,6 @@ def parse_txt(text, base_url):
         if not line:
             continue
 
-        # 判断是否为分组标记行：行尾必须是 ,genre# 或 ,#genre#（允许中文逗号、空格）
         if re.search(r"[,，|]\s*#?genre#\s*$", line, re.IGNORECASE):
             m = re.match(r"^\s*(.*?)\s*[,，|]\s*#?genre#", line, re.IGNORECASE)
             if m:
@@ -131,11 +128,9 @@ def parse_txt(text, base_url):
                     group = g
             continue
 
-        # 普通注释跳过
         if line.startswith("#"):
             continue
 
-        # 频道名 + URL
         parts = re.split(r"[,|]\s*", line, maxsplit=1)
         if len(parts) == 2 and parts[1].startswith("http"):
             name, url = parts[0].strip(), parts[1].strip()
@@ -165,9 +160,16 @@ def parse_source(text, base_url):
     return parse_txt(text, base_url)
 
 
-# ---------------------- 单条测速 ----------------------
+# ---------------------- 单条测速（修复低速误杀） ----------------------
 
 async def test_stream(session, entry):
+    """
+    关键逻辑：
+      - 读到的不满 READ_BYTES，说明是小文件（m3u8 索引等）
+        → 只要 HTTP 200 且内容非空就通过，不按速度判
+      - 读满 READ_BYTES，是真正的流
+        → 按速度判断，低于 MIN_SPEED_KB 才判低速
+    """
     try:
         start = asyncio.get_event_loop().time()
         async with session.get(
@@ -183,7 +185,19 @@ async def test_stream(session, entry):
             chunk = await resp.content.read(READ_BYTES)
             elapsed = asyncio.get_event_loop().time() - start
 
-            if elapsed <= 0 or not chunk:
+            if not chunk:
+                FAIL_REASONS["other"] += 1
+                return None
+
+            # 小文件（如 m3u8 索引）：读到的不满 READ_BYTES
+            # 不按速度判，只要 HTTP 200 且有内容就通过
+            if len(chunk) < READ_BYTES:
+                entry["speed"] = 999.0     # 小文件给高分，排在前面
+                entry["latency"] = elapsed
+                return entry
+
+            # 读满了，是真正的流，按速度判
+            if elapsed <= 0:
                 FAIL_REASONS["other"] += 1
                 return None
 
@@ -261,12 +275,11 @@ async def main():
             print(f"[拉取] {su}")
             text = await download_source(session, su)
             entries = parse_source(text, su)
-            # 打印每个源的解析结果
             g_cnt = Counter(e.get("group", "未分组") for e in entries)
             print(f"        解析到 {len(entries)} 条，{len(g_cnt)} 个分组")
             all_entries.extend(entries)
 
-        # 1.5) 全局分组统计
+        # 1.5) 分组统计
         group_counts = Counter(e.get("group", "未分组") for e in all_entries)
         print(f"[分组统计] 共 {len(group_counts)} 个分组，前 20 个：")
         for g, cnt in group_counts.most_common(20):
@@ -304,7 +317,7 @@ async def main():
             f"其他={FAIL_REASONS['other']}"
         )
 
-        # 4.5) 可用源分组统计
+        # 4.5) 可用分组统计
         ok_group_counts = Counter(e.get("group", "未分组") for e in ok)
         print(f"[可用分组] 共 {len(ok_group_counts)} 个分组，前 20 个：")
         for g, cnt in ok_group_counts.most_common(20):
