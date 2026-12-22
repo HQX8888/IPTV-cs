@@ -1,11 +1,11 @@
 # ============================================================
 # IPTV 直播源自动测速合并脚本（同时输出 m3u + txt）
 #
-# 修复点：分类丢失
-#   - parse_m3u 支持 group-title / tvg-group 的多种引号写法
-#   - parse_txt 支持 "分组,#genre#"、"分组|#genre#"、
-#     "分组,genre#"、"分组, #genre#" 等多种分组标记
-#   - 日志打印分组统计，方便确认解析是否成功
+# 修复：
+#   - 分组识别：只认行尾的 ,genre# / ,#genre#，避免 URL 含 genre#
+#     的频道行被误判为分组行而丢失
+#   - 分组提取支持多种引号、多种属性名
+#   - 日志输出分组统计，方便确认
 # ============================================================
 
 import asyncio
@@ -64,10 +64,6 @@ async def download_source(session, url):
 # ---------------------- 解析 m3u ----------------------
 
 def parse_m3u(text, base_url):
-    """
-    解析标准 m3u / m3u8。
-    分组提取更宽容：尝试多种属性名和引号写法。
-    """
     entries = []
     extinf = None
 
@@ -79,13 +75,11 @@ def parse_m3u(text, base_url):
         else:
             url = line if line.startswith("http") else urljoin(base_url, line)
 
-            # 频道名
             if extinf and "," in extinf:
                 name = extinf.rsplit(",", 1)[-1].strip()
             else:
                 name = "Unknown"
 
-            # 分组：尝试多种属性名和引号
             group = "未分组"
             if extinf:
                 patterns = [
@@ -117,12 +111,8 @@ def parse_m3u(text, base_url):
 def parse_txt(text, base_url):
     """
     解析 TVBox / DIYP 风格的 txt。
-    兼容以下分组标记写法：
-        央视频道,#genre#
-        央视频道|#genre#
-        央视频道,genre#
-        央视频道, #genre#
-        央视频道， #genre#   （中文逗号）
+    分组标记只认行尾的 ,genre# / ,#genre# / ，#genre#（允许空格）。
+    URL 里含 genre# 的频道行不会被误判为分组行。
     """
     entries = []
     group = "未分组"
@@ -132,14 +122,11 @@ def parse_txt(text, base_url):
         if not line:
             continue
 
-        # 判断是否为分组标记行：包含 genre#（不分大小写）
-        if "genre#" in line.lower():
-            # 取 genre# 之前、逗号/竖线之前的内容作为分组名
-            m = re.match(r"^\s*(.*?)\s*[,|]\s*#?genre#", line, re.IGNORECASE)
+        # 判断是否为分组标记行：行尾必须是 ,genre# 或 ,#genre#（允许中文逗号、空格）
+        if re.search(r"[,，|]\s*#?genre#\s*$", line, re.IGNORECASE):
+            m = re.match(r"^\s*(.*?)\s*[,，|]\s*#?genre#", line, re.IGNORECASE)
             if m:
-                g = m.group(1).strip()
-                # 去掉首尾可能的中文逗号/空格
-                g = g.strip("，, ")
+                g = m.group(1).strip().strip("，, ")
                 if g and not g.startswith("#"):
                     group = g
             continue
@@ -274,13 +261,15 @@ async def main():
             print(f"[拉取] {su}")
             text = await download_source(session, su)
             entries = parse_source(text, su)
-            print(f"        解析到 {len(entries)} 条")
+            # 打印每个源的解析结果
+            g_cnt = Counter(e.get("group", "未分组") for e in entries)
+            print(f"        解析到 {len(entries)} 条，{len(g_cnt)} 个分组")
             all_entries.extend(entries)
 
-        # 1.5) 分组统计（诊断分类是否成功解析）
+        # 1.5) 全局分组统计
         group_counts = Counter(e.get("group", "未分组") for e in all_entries)
-        print(f"[分组统计] 共 {len(group_counts)} 个分组，前 30 个：")
-        for g, cnt in group_counts.most_common(30):
+        print(f"[分组统计] 共 {len(group_counts)} 个分组，前 20 个：")
+        for g, cnt in group_counts.most_common(20):
             print(f"    {g}: {cnt}")
 
         # 2) URL 去重
@@ -315,10 +304,10 @@ async def main():
             f"其他={FAIL_REASONS['other']}"
         )
 
-        # 4.5) 可用源的分组统计
+        # 4.5) 可用源分组统计
         ok_group_counts = Counter(e.get("group", "未分组") for e in ok)
-        print(f"[可用分组] 共 {len(ok_group_counts)} 个分组，前 30 个：")
-        for g, cnt in ok_group_counts.most_common(30):
+        print(f"[可用分组] 共 {len(ok_group_counts)} 个分组，前 20 个：")
+        for g, cnt in ok_group_counts.most_common(20):
             print(f"    {g}: {cnt}")
 
         # 5) 北京时间
