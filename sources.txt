@@ -14,4 +14,4 @@
 # --- txt 格式源示例 ---
 # https://example.com/live_list.txt
 # ============================================================
-https://tvv.tw/github.com/fafa002/yf2025/blob/main/yiyifafa.txt
+https://tvv.tw/raw.githubusercontent.com/fafa002/yf2025/main/yiyifafa.txt
