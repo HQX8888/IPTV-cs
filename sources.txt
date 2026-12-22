@@ -13,4 +13,4 @@
 # 备用源B|https://raw.githubusercontent.com/xxx/yyy/main/source2.txt
 # https://raw.githubusercontent.com/zzz/www/main/old.txt
 # ============================================================
-yiyifafa|https://tvv.tw/raw.githubusercontent.com/fafa002/yf2025/main/yiyifafa.txt
+电视多接口|https://tvv.tw/raw.githubusercontent.com/fafa002/yf2025/main/yiyifafa.txt
