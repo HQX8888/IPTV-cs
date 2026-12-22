@@ -1,10 +1,13 @@
 # ============================================================
-# IPTV 直播源自动测速合并脚本（严格版 + 保留原分组顺序）
+# IPTV 直播源自动测速合并脚本（严格版 + 保留原分组顺序 + 源名称）
 #
-# 相对上一版新增：
-#   - 记录原文件的分组出现顺序
-#   - write_txt 按原分组顺序输出，不再按"分组最快源速度"排序
-#   - 分组内条目仍按速度降序
+# 功能：
+#   1. sources.txt 支持 "名字|URL"、"名字,URL"、"纯URL" 三种写法
+#   2. 日志里按源名称显示拉取结果，方便区分多个远程地址
+#   3. 记录原文件分组出现顺序，输出时按原顺序
+#   4. 严格测速：速度阈值 + m3u8 分片可达性验证
+#   5. 同时输出 best_sorted.m3u 和 best_sorted.txt
+#   6. 顶部有可见的“更新时间”分组
 # ============================================================
 
 import asyncio
@@ -42,6 +45,42 @@ FAIL_REASONS = {
     "seg_fail": 0,
     "other": 0,
 }
+
+
+# ---------------------- 解析 sources.txt 的一行 ----------------------
+
+def parse_sources_line(line):
+    """
+    解析 sources.txt 中的一行。
+    支持三种写法：
+        名字|URL      （推荐，名字里可以带逗号）
+        名字,URL      （兼容，名字里不能有逗号）
+        纯 URL        （兼容，名字显示为"未命名源"）
+    返回 (name, url) 元组，无法解析返回 None。
+    """
+    line = line.strip()
+    if not line or line.startswith("#"):
+        return None
+
+    # 优先按 | 分隔
+    if "|" in line:
+        name, _, url = line.partition("|")
+        name = name.strip()
+        url = url.strip()
+        if url.startswith("http"):
+            return (name or "未命名源", url)
+        return None
+
+    # 兼容 名字,URL（中英文逗号都行）
+    parts = re.split(r"[,，]\s*", line, maxsplit=1)
+    if len(parts) == 2 and parts[1].startswith("http"):
+        return (parts[0].strip() or "未命名源", parts[1].strip())
+
+    # 纯 URL
+    if line.startswith("http"):
+        return ("未命名源", line)
+
+    return None
 
 
 # ---------------------- 下载远程源 ----------------------
@@ -172,7 +211,7 @@ async def test_stream(session, entry):
                 FAIL_REASONS["other"] += 1
                 return None
 
-            # 情况 1：读到不满，且以 #EXTM3U 开头 → m3u8 索引
+            # 情况 1：m3u8 索引
             if len(chunk) < READ_BYTES and chunk.lstrip().startswith(b"#EXTM3U"):
                 text = chunk.decode("utf-8", errors="ignore")
                 seg_url = extract_segment(text, str(resp.url))
@@ -204,12 +243,12 @@ async def test_stream(session, entry):
                 entry["latency"] = elapsed
                 return entry
 
-            # 情况 2：读到不满但不是索引 → 小文本/错误页，淘汰
+            # 情况 2：读到不满但不是索引 → 淘汰
             if len(chunk) < READ_BYTES:
                 FAIL_REASONS["other"] += 1
                 return None
 
-            # 情况 3：读满，真流，按速度判
+            # 情况 3：真流，按速度判
             if elapsed <= 0:
                 FAIL_REASONS["other"] += 1
                 return None
@@ -249,12 +288,6 @@ def write_m3u(entries, now_str):
 # ---------------------- 写 txt（保留原分组顺序） ----------------------
 
 def write_txt(entries, now_str, group_order=None):
-    """
-    按分组输出 TVBox / DIYP 格式。
-    - group_order 不为 None：分组之间按原文件顺序输出
-    - 分组内部：条目按 ok 列表顺序（即速度降序）
-    - 测速后没有可用源的分组不输出
-    """
     groups = defaultdict(list)
     for e in entries:
         groups[e.get("group") or "未分组"].append(e)
@@ -281,25 +314,31 @@ def write_txt(entries, now_str, group_order=None):
 # ---------------------- 主流程 ----------------------
 
 async def main():
+    # 读取源清单（支持 名字|URL / 名字,URL / 纯URL）
+    source_items = []
     try:
         with open(SOURCES_FILE, encoding="utf-8") as f:
-            source_urls = [
-                l.strip() for l in f
-                if l.strip() and not l.startswith("#")
-            ]
+            for raw in f:
+                r = parse_sources_line(raw)
+                if r:
+                    source_items.append(r)
     except FileNotFoundError:
         print(f"[错误] 找不到 {SOURCES_FILE}")
         return
 
-    if not source_urls:
+    if not source_items:
         print("[错误] sources.txt 里没有有效地址")
         return
+
+    print(f"[源清单] 共 {len(source_items)} 个地址")
+    for idx, (name, url) in enumerate(source_items, 1):
+        print(f"    {idx}. {name} -> {url}")
 
     async with aiohttp.ClientSession() as session:
         # 1) 下载解析
         all_entries = []
-        for su in source_urls:
-            print(f"[拉取] {su}")
+        for name, su in source_items:
+            print(f"[拉取] {name}: {su}")
             text = await download_source(session, su)
             entries = parse_source(text, su)
             g_cnt = Counter(e.get("group", "未分组") for e in entries)
@@ -312,7 +351,7 @@ async def main():
         for g, cnt in group_counts.most_common(20):
             print(f"    {g}: {cnt}")
 
-        # 1.6) 记录原文件分组出现顺序（关键：用于输出时保持原顺序）
+        # 1.6) 记录原文件分组出现顺序
         group_order = []
         group_set = set()
         for e in all_entries:
