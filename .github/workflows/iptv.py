@@ -1,17 +1,20 @@
 # ============================================================
-# IPTV 直播源自动测速合并脚本（严格版 + 保留原分组顺序 + 源名称）
+# IPTV 直播源自动测速合并脚本（严格版 + 保留原分组顺序 + 源名称 + 隐藏分组）
 #
 # 功能：
 #   1. sources.txt 支持 "名字|URL"、"名字,URL"、"纯URL" 三种写法
-#   2. 日志里按源名称显示拉取结果，方便区分多个远程地址
+#   2. 日志里按源名称显示拉取结果
 #   3. 记录原文件分组出现顺序，输出时按原顺序
 #   4. 严格测速：速度阈值 + m3u8 分片可达性验证
-#   5. 同时输出 best_sorted.m3u 和 best_sorted.txt
-#   6. 顶部有可见的“更新时间”分组
+#   5. 支持从 .github/workflows/hide_groups.txt 读取隐藏规则，
+#      匹配到的分组不会出现在输出文件里
+#   6. 同时输出 best_sorted.m3u 和 best_sorted.txt
+#   7. 顶部有可见的“更新时间”分组
 # ============================================================
 
 import asyncio
 import re
+import fnmatch
 from urllib.parse import urljoin
 from collections import defaultdict, Counter
 from datetime import datetime, timezone, timedelta
@@ -23,6 +26,7 @@ import aiohttp
 SOURCES_FILE = "sources.txt"
 OUTPUT_M3U = "best_sorted.m3u"
 OUTPUT_TXT = "best_sorted.txt"
+HIDE_GROUPS_FILE = ".github/workflows/hide_groups.txt"   # 隐藏分组配置
 
 MIN_SPEED_KB = 80                     # 最低速度阈值
 TIMEOUT = 15                          # 单条测速超时（秒）
@@ -47,6 +51,30 @@ FAIL_REASONS = {
 }
 
 
+# ---------------------- 隐藏分组配置 ----------------------
+
+def load_hide_patterns():
+    """读取 hide_groups.txt，返回 pattern 列表。文件不存在返回空列表。"""
+    try:
+        with open(HIDE_GROUPS_FILE, encoding="utf-8") as f:
+            patterns = []
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith("#"):
+                    patterns.append(line)
+            return patterns
+    except FileNotFoundError:
+        return []
+
+
+def is_group_hidden(group, patterns):
+    """判断某个分组是否匹配任一隐藏 pattern。支持 * 通配。"""
+    if not patterns:
+        return False
+    g = group or "未分组"
+    return any(fnmatch.fnmatchcase(g, pat) for pat in patterns)
+
+
 # ---------------------- 解析 sources.txt 的一行 ----------------------
 
 def parse_sources_line(line):
@@ -56,13 +84,11 @@ def parse_sources_line(line):
         名字|URL      （推荐，名字里可以带逗号）
         名字,URL      （兼容，名字里不能有逗号）
         纯 URL        （兼容，名字显示为"未命名源"）
-    返回 (name, url) 元组，无法解析返回 None。
     """
     line = line.strip()
     if not line or line.startswith("#"):
         return None
 
-    # 优先按 | 分隔
     if "|" in line:
         name, _, url = line.partition("|")
         name = name.strip()
@@ -71,12 +97,10 @@ def parse_sources_line(line):
             return (name or "未命名源", url)
         return None
 
-    # 兼容 名字,URL（中英文逗号都行）
     parts = re.split(r"[,，]\s*", line, maxsplit=1)
     if len(parts) == 2 and parts[1].startswith("http"):
         return (parts[0].strip() or "未命名源", parts[1].strip())
 
-    # 纯 URL
     if line.startswith("http"):
         return ("未命名源", line)
 
@@ -314,7 +338,7 @@ def write_txt(entries, now_str, group_order=None):
 # ---------------------- 主流程 ----------------------
 
 async def main():
-    # 读取源清单（支持 名字|URL / 名字,URL / 纯URL）
+    # 读取源清单
     source_items = []
     try:
         with open(SOURCES_FILE, encoding="utf-8") as f:
@@ -333,6 +357,13 @@ async def main():
     print(f"[源清单] 共 {len(source_items)} 个地址")
     for idx, (name, url) in enumerate(source_items, 1):
         print(f"    {idx}. {name} -> {url}")
+
+    # 读取隐藏分组配置
+    hide_patterns = load_hide_patterns()
+    if hide_patterns:
+        print(f"[隐藏分组] 共 {len(hide_patterns)} 条规则：{hide_patterns}")
+    else:
+        print("[隐藏分组] 未配置隐藏规则（hide_groups.txt 不存在或为空）")
 
     async with aiohttp.ClientSession() as session:
         # 1) 下载解析
@@ -386,6 +417,14 @@ async def main():
         ok = [r for r in results if r]
         ok.sort(key=lambda x: x["speed"], reverse=True)
         print(f"[结果] 可用 {len(ok)} / {len(all_entries)}")
+
+        # 4.1) 应用隐藏分组过滤
+        if hide_patterns:
+            before = len(ok)
+            ok = [e for e in ok if not is_group_hidden(e.get("group"), hide_patterns)]
+            hidden = before - len(ok)
+            print(f"[隐藏分组] 过滤掉 {hidden} 条，剩余 {len(ok)} 条")
+
         print(
             f"[失败原因] HTTP状态异常={FAIL_REASONS['http_status']} "
             f"超时={FAIL_REASONS['timeout']} "
@@ -404,7 +443,7 @@ async def main():
         tz_cn = timezone(timedelta(hours=8))
         now_str = datetime.now(tz_cn).strftime("%Y-%m-%d %H:%M:%S")
 
-        # 6) 输出
+        # 6) 输出（已应用隐藏过滤）
         write_m3u(ok, now_str)
         print(f"[完成] 已写入 {OUTPUT_M3U}")
         write_txt(ok, now_str, group_order)
