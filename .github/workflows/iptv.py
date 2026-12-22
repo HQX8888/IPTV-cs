@@ -4,12 +4,13 @@
 # 流程：
 #   1. 读取 sources.txt 里的远程 m3u / txt 地址
 #   2. 下载并解析成统一条目（名称 + URL + 分组 + EXTINF）
-#   3. 并发测速，过滤低速 / 失效源
-#   4. 按速度从高到低排序
-#   5. 同时生成：
+#   3. 按 URL 去重
+#   4. 并发测速，过滤低速 / 失效源，并统计失败原因
+#   5. 按速度从高到低排序
+#   6. 同时生成：
 #        - best_sorted.m3u  （标准 m3u，通用播放器）
 #        - best_sorted.txt  （TVBox / DIYP 的 #genre# 格式）
-#   6. 两个文件顶部都有可见的“更新时间”分组，
+#   7. 两个文件顶部都有可见的“更新时间”分组，
 #      显示本次运行的北京时间 + 可用源数量
 #
 # 依赖：aiohttp（workflow 中 pip install）
@@ -29,10 +30,18 @@ SOURCES_FILE = "sources.txt"          # 源地址清单
 OUTPUT_M3U = "best_sorted.m3u"        # 输出的 m3u 文件
 OUTPUT_TXT = "best_sorted.txt"        # 输出的 txt 文件
 
-MIN_SPEED_KB = 500                    # 最低速度阈值 KB/s
-TIMEOUT = 15                          # 单条测速超时（秒）
-CONCURRENCY = 50                      # 并发数
+MIN_SPEED_KB = 100                    # 最低速度阈值 KB/s（放宽，减少误杀）
+TIMEOUT = 20                          # 单条测速超时（秒）
+CONCURRENCY = 80                      # 并发数（提高，缩短总耗时）
 READ_BYTES = 1024 * 100               # 测速读取字节数（100KB）
+
+# 失败原因计数器，用于诊断
+FAIL_REASONS = {
+    "http_status": 0,   # 返回非 200/206（403、404 等）
+    "timeout": 0,       # 超时
+    "low_speed": 0,     # 能连但速度低于阈值
+    "other": 0,         # 其他异常（连接拒绝、DNS 失败等）
+}
 
 
 # ---------------------- 下载远程源 ----------------------
@@ -148,6 +157,7 @@ async def test_stream(session, entry):
     """
     读取前 READ_BYTES 字节估算速度。
     达标返回 entry（补充 speed/latency 字段），否则返回 None。
+    失败时按原因累加到 FAIL_REASONS。
     """
     try:
         start = asyncio.get_event_loop().time()
@@ -155,24 +165,32 @@ async def test_stream(session, entry):
             entry["url"],
             timeout=aiohttp.ClientTimeout(total=TIMEOUT),
         ) as resp:
+            # 非 200/206 视为失败（常见 403 地区限制、404 失效）
             if resp.status not in (200, 206):
+                FAIL_REASONS["http_status"] += 1
                 return None
 
             chunk = await resp.content.read(READ_BYTES)
             elapsed = asyncio.get_event_loop().time() - start
 
             if elapsed <= 0 or not chunk:
+                FAIL_REASONS["other"] += 1
                 return None
 
             # 速度计算：字节数 / 秒 / 1024 = KB/s
             speed = len(chunk) / elapsed / 1024
             if speed < MIN_SPEED_KB:
+                FAIL_REASONS["low_speed"] += 1
                 return None
 
             entry["speed"] = speed
             entry["latency"] = elapsed
             return entry
+    except asyncio.TimeoutError:
+        FAIL_REASONS["timeout"] += 1
+        return None
     except Exception:
+        FAIL_REASONS["other"] += 1
         return None
 
 
@@ -260,9 +278,19 @@ async def main():
             print(f"        解析到 {len(entries)} 条")
             all_entries.extend(entries)
 
+        # 2) URL 去重（保留第一次出现的条目）
+        seen = set()
+        unique_entries = []
+        for e in all_entries:
+            if e["url"] not in seen:
+                seen.add(e["url"])
+                unique_entries.append(e)
+        print(f"[去重] {len(all_entries)} → {len(unique_entries)} 条")
+        all_entries = unique_entries
+
         print(f"[汇总] 共 {len(all_entries)} 条，开始测速...")
 
-        # 2) 并发测速（信号量限流）
+        # 3) 并发测速（信号量限流）
         sem = asyncio.Semaphore(CONCURRENCY)
 
         async def bounded(e):
@@ -271,16 +299,24 @@ async def main():
 
         results = await asyncio.gather(*[bounded(e) for e in all_entries])
 
-        # 3) 过滤 + 按速度从高到低排序
+        # 4) 过滤 + 按速度从高到低排序
         ok = [r for r in results if r]
         ok.sort(key=lambda x: x["speed"], reverse=True)
         print(f"[结果] 可用 {len(ok)} / {len(all_entries)}")
 
-        # 4) 生成北京时间字符串（不依赖 runner 系统时区）
+        # 5) 失败原因统计（诊断用）
+        print(
+            f"[失败原因] HTTP状态异常={FAIL_REASONS['http_status']} "
+            f"超时={FAIL_REASONS['timeout']} "
+            f"低速={FAIL_REASONS['low_speed']} "
+            f"其他={FAIL_REASONS['other']}"
+        )
+
+        # 6) 生成北京时间字符串（不依赖 runner 系统时区）
         tz_cn = timezone(timedelta(hours=8))
         now_str = datetime.now(tz_cn).strftime("%Y-%m-%d %H:%M:%S")
 
-        # 5) 同时输出两种格式
+        # 7) 同时输出两种格式
         write_m3u(ok, now_str)
         print(f"[完成] 已写入 {OUTPUT_M3U}")
 
