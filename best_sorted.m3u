@@ -1,14 +1,12 @@
 #EXTM3U
-#EXTINF:-1 group-title="更新时间",📅 2026-12-22 17:15:35 可用4020条
+#EXTINF:-1 group-title="更新时间",📅 2026-12-22 17:37:36 可用4029条
 http://0.0.0.0/
-#EXTINF:-1 group-title="哈港台（挂梯）",中天新闻
-http://128.14.206.166/pull-f5.flive.douyincdn.com/live/ztxw.flv
 #EXTINF:-1 group-title="私密频道_169169",③日韩无
 https://m3u8.49cdn.com/newhd/202207/62d42bc691ad9d1e6cc00f50/hls/index.m3u8
+#EXTINF:-1 group-title="未分组",陈奕迅-落花流水
+https://www.iesdouyin.com/aweme/v1/playwm/?video_id=v0d00fg10000cngumojc77ubsn73764g&ratio=720p&line=0
 #EXTINF:-1 group-title="未分组",湖南卫视4K
 http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/dWlwPTEyNy4wLjAuMSZ1aWQ9cWluZy1jbXMmbm5fdGltZXpvbmU9OCZjZG5leF9pZD1hbF9obHNfbGR2dCZ1dWlkPTliODY4NmU5ZTM2YzYwMmMmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8
-#EXTINF:-1 group-title="未分组",东方卫视4K
-https://bp-resource-dfl.bestv.cn/148/3/video.m3u8
 #EXTINF:-1 group-title="未分组",浙江卫视4K
 http://ali-xwl.cztv.com/live/channel4k2160p.m3u8
 #EXTINF:-1 group-title="未分组",苏州4K
@@ -168,13 +166,13 @@ https://168.sryze.cc/163189/gzxw
 #EXTINF:-1 group-title="AK电影",广州南国都市
 https://cdn15.163189.xyz/163189/ngds
 #EXTINF:-1 group-title="AK电影",翡翠台
+http://gd.wsd.gd.cn:1698/hls/92/index.m3u8
+#EXTINF:-1 group-title="AK电影",翡翠台
 http://218.13.139.26:9901/tsfile/live/1079_1.m3u8?key=txiptv&playlive=1&authid=0
 #EXTINF:-1 group-title="AK电影",香港C+
 http://ottproxy2.ist.ooo/livehls/MOB-U1-NO/index.m3u8
 #EXTINF:-1 group-title="AK电影",亚洲武侠
 http://php.jdshipin.com/TVOD/iptv.php?id=yzwx
-#EXTINF:-1 group-title="AK电影",TVB无线新闻
-https://hrtv.118138.xyz/hr/VFZC5peg57q_5paw6Ze7.m3u8
 #EXTINF:-1 group-title="AK电影",凤凰中文
 https://hrtv.118138.xyz/hr/5Yek5Yew5Lit5paH.m3u8
 #EXTINF:-1 group-title="AK电影",凤凰香港
@@ -201,30 +199,36 @@ https://hrtv.118138.xyz/hr/5piO54-g5Y-w.m3u8
 https://hrtv.118138.xyz/hr/VFZCIOWKn-Wkq-eypA.m3u8
 #EXTINF:-1 group-title="AK电影",TVB 奖门人
 https://hrtv.118138.xyz/hr/VFZCIOWllumXqOS6ug.m3u8
-#EXTINF:-1 group-title="AK电影",TVB剧场
-https://hrtv.118138.xyz/hr/VFZC5Ymn5Zy6.m3u8
-#EXTINF:-1 group-title="AK电影",TVB娱乐新闻
-https://hrtv.118138.xyz/hr/VFZC5aix5LmQ5paw6Ze7.m3u8
 #EXTINF:-1 group-title="AK电影",NOW新闻
 https://hrtv.118138.xyz/hr/Tk9X5paw6Ze7.m3u8
-#EXTINF:-1 group-title="AK电影",TVB亚洲剧集
-https://hrtv.118138.xyz/hr/VFZC5Lqa5rSy5Ymn6ZuG.m3u8
-#EXTINF:-1 group-title="AK电影",TVB经典台
-https://hrtv.118138.xyz/hr/VFZC57uP5YW45Y-w.m3u8
+#EXTINF:-1 group-title="AK电影",NOW星影粤
+https://hrtv.118138.xyz/hr/Tk9X5pif5b2x57Kk.m3u8
+#EXTINF:-1 group-title="AK电影",NOW爆谷粤
+https://hrtv.118138.xyz/hr/Tk9X54iG6LC357Kk.m3u8
+#EXTINF:-1 group-title="AK电影",TVB剧集台
+https://hrtv.118138.xyz/hr/VFZC5Ymn6ZuG5Y-w.m3u8
 #EXTINF:-1 group-title="AK电影",天映电影
 https://hrtv.118138.xyz/hr/5aSp5pig55S15b2x.m3u8
 #EXTINF:-1 group-title="AK电影",天映经典
 https://hrtv.118138.xyz/hr/5aSp5pig57uP5YW4.m3u8
+#EXTINF:-1 group-title="AK电影",民视影剧
+https://hrtv.118138.xyz/hr/5rCR6KeG5b2x5Ymn.m3u8
 #EXTINF:-1 group-title="AK电影",靖天映画
 https://hrtv.118138.xyz/hr/6Z2W5aSp5pig55S7.m3u8
 #EXTINF:-1 group-title="AK电影",靖天电影
 https://hrtv.118138.xyz/hr/6Z2W5aSp55S15b2x.m3u8
+#EXTINF:-1 group-title="AK电影",龙华偶像
+https://hrtv.118138.xyz/hr/6b6Z5Y2O5YG25YOP.m3u8
+#EXTINF:-1 group-title="AK电影",龙华戏剧
+https://hrtv.118138.xyz/hr/6b6Z5Y2O5oiP5Ymn.m3u8
+#EXTINF:-1 group-title="AK电影",龙华电影
+https://hrtv.118138.xyz/hr/6b6Z5Y2O55S15b2x.m3u8
 #EXTINF:-1 group-title="AK电影",龙华经典
 https://hrtv.118138.xyz/hr/6b6Z5Y2O57uP5YW4.m3u8
 #EXTINF:-1 group-title="AK电影",东森洋片
 https://hrtv.118138.xyz/hr/5Lic5qOu5rSL54mH.m3u8
-#EXTINF:-1 group-title="AK电影",中国电影
-https://hrtv.118138.xyz/hr/5Lit5Zu955S15b2x.m3u8
+#EXTINF:-1 group-title="AK电影",东森电影
+https://hrtv.118138.xyz/hr/5Lic5qOu55S15b2x.m3u8
 #EXTINF:-1 group-title="AK电影",壹电视电影
 https://hrtv.118138.xyz/hr/5aO555S16KeG55S15b2x.m3u8
 #EXTINF:-1 group-title="AK电影",THRILL
@@ -237,6 +241,8 @@ https://hrtv.118138.xyz/hr/VFZCU-aWsOmXuw.m3u8
 https://hrtv.118138.xyz/hr/VFZCU-asouS5kA.m3u8
 #EXTINF:-1 group-title="AK电影",TVBS精彩
 https://hrtv.118138.xyz/hr/VFZCU-eyvuW9qQ.m3u8
+#EXTINF:-1 group-title="AK电影",三立iNEWS
+https://hrtv.118138.xyz/hr/5LiJ56uLaU5FV1M.m3u8
 #EXTINF:-1 group-title="AK电影",东森综合
 https://hrtv.118138.xyz/hr/5Lic5qOu57u85ZCI.m3u8
 #EXTINF:-1 group-title="AK电影",中天娱乐
@@ -249,28 +255,40 @@ https://hrtv.118138.xyz/hr/5YWr5aSn57u85ZCI.m3u8
 https://hrtv.118138.xyz/hr/5YWs6KeG.m3u8
 #EXTINF:-1 group-title="AK电影",华视新闻
 https://hrtv.118138.xyz/hr/5Y2O6KeG5paw6Ze7.m3u8
+#EXTINF:-1 group-title="AK电影",台视
+https://hrtv.118138.xyz/hr/5Y-w6KeG.m3u8
 #EXTINF:-1 group-title="AK电影",台视财经
 https://hrtv.118138.xyz/hr/5Y-w6KeG6LSi57uP.m3u8
+#EXTINF:-1 group-title="AK电影",寰宇新闻
+https://hrtv.118138.xyz/hr/5a-w5a6H5paw6Ze7.m3u8
 #EXTINF:-1 group-title="AK电影",寰宇新闻台湾
 https://hrtv.118138.xyz/hr/5a-w5a6H5paw6Ze75Y-w5rm-.m3u8
 #EXTINF:-1 group-title="AK电影",民视
 https://hrtv.118138.xyz/hr/5rCR6KeG.m3u8
 #EXTINF:-1 group-title="AK电影",民视台湾
 https://hrtv.118138.xyz/hr/5rCR6KeG5Y-w5rm-.m3u8
+#EXTINF:-1 group-title="AK电影",民视旅游
+https://hrtv.118138.xyz/hr/5rCR6KeG5peF5ri4.m3u8
 #EXTINF:-1 group-title="AK电影",民视第一台
 https://hrtv.118138.xyz/hr/5rCR6KeG56ys5LiA5Y-w.m3u8
 #EXTINF:-1 group-title="AK电影",民视综艺
 https://hrtv.118138.xyz/hr/5rCR6KeG57u86Im6.m3u8
-#EXTINF:-1 group-title="AK电影",猪哥亮歌厅秀
-https://hrtv.118138.xyz/hr/54yq5ZOl5Lqu5q2M5Y6F56eA.m3u8
 #EXTINF:-1 group-title="AK电影",美食星球
 https://hrtv.118138.xyz/hr/576O6aOf5pif55CD.m3u8
+#EXTINF:-1 group-title="AK电影",靖天国际
+https://hrtv.118138.xyz/hr/6Z2W5aSp5Zu96ZmF.m3u8
 #EXTINF:-1 group-title="AK电影",靖天娱乐
 https://hrtv.118138.xyz/hr/6Z2W5aSp5aix5LmQ.m3u8
 #EXTINF:-1 group-title="AK电影",靖天综合
 https://hrtv.118138.xyz/hr/6Z2W5aSp57u85ZCI.m3u8
+#EXTINF:-1 group-title="AK电影",靖天资讯
+https://hrtv.118138.xyz/hr/6Z2W5aSp6LWE6K6v.m3u8
 #EXTINF:-1 group-title="AK电影",龙华卡通
 https://hrtv.118138.xyz/hr/6b6Z5Y2O5Y2h6YCa.m3u8
+#EXTINF:-1 group-title="AK电影",龙华日韩
+https://hrtv.118138.xyz/hr/6b6Z5Y2O5pel6Z-p.m3u8
+#EXTINF:-1 group-title="AK电影",龙祥时代
+https://hrtv.118138.xyz/hr/6b6Z56Wl5pe25Luj.m3u8
 #EXTINF:-1 group-title="哈港台（挂梯）",ViUTV HD
 https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/476937.m3u8
 #EXTINF:-1 group-title="哈港台（挂梯）",HOY76 HD
@@ -319,6 +337,8 @@ https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/709078.m3u8
 https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/486107.m3u8
 #EXTINF:-1 group-title="哈港台（挂梯）",Astro VAANAVIL
 https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/708965.m3u8
+#EXTINF:-1 group-title="哈港台（挂梯）",Astro Vinmeen
+https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/708966.m3u8
 #EXTINF:-1 group-title="哈港台（挂梯）",Astro Vellithirai
 https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/709682.m3u8
 #EXTINF:-1 group-title="哈港台（挂梯）",Sun Life
@@ -391,8 +411,6 @@ https://a-cdn.klowdtv.com/live3/euronews_720p/chunks.m3u8
 http://live-hls-web-aja.getaj.net/AJA/02.m3u8
 #EXTINF:-1 group-title="美国UA(挂梯子)",AJE news English
 https://live-hls-apps-aje-fa.getaj.net/AJE/03.m3u8
-#EXTINF:-1 group-title="美国UA(挂梯子)",OAN NEWS
-https://a-cdn.klowdtv.com/live1/oan_720p/chunks.m3u8
 #EXTINF:-1 group-title="美国UA(挂梯子)",Newsmax
 http://nmxlive.akamaized.net/hls/live/529965/Live_1/index.m3u8
 #EXTINF:-1 group-title="美国UA(挂梯子)",RDI CANADA
@@ -431,8 +449,6 @@ https://d3hnx79nr9mhdw.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68
 https://d3fzntptkfpmvg.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-6rc4k0y56fezj/CNNFAST_GB.m3u8
 #EXTINF:-1 group-title="美国UA(挂梯子)",CNN MONEY
 https://amg01391-sbtinfast-amg01391c11-lg-br-9982.playouts.now.amagi.tv/playlist/amg01391-addigital-cnnmoneyhevc-lgbr/playlist.m3u8
-#EXTINF:-1 group-title="美国UA(挂梯子)",CNN HD
-https://turnerlive.warnermediacdn.com/hls/live/586495/cnngo/cnn_slate/VIDEO_0_3564000.m3u8
 #EXTINF:-1 group-title="美国UA(挂梯子)",CNN internationl
 https://ds2c506obo7m8.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-7zjq3tdqasbg8/index.m3u8
 #EXTINF:-1 group-title="美国UA(挂梯子)",CNN EN ESPAÑOL
@@ -705,6 +721,8 @@ http://kbs-dokdo.gscdn.com/dokdo_300/dokdo_300.stream/playlist.m3u8
 http://119.77.96.184:1935/chn05/chn05/playlist.m3u8
 #EXTINF:-1 group-title="韩国KR",Lotte OneTV (720p)
 https://onetvhlslive.lotteimall.com/lotteonetvlive/lotteonetvlive.mp4.m3u8
+#EXTINF:-1 group-title="韩国KR",MBC Chuncheon (춘천 MBC) (480p) [Not 24/7]
+https://stream.chmbc.co.kr/TV/myStream/playlist.m3u8
 #EXTINF:-1 group-title="韩国KR",MBC Jeju (제주 MBC) (352p) [Not 24/7]
 https://wowza.jejumbc.com/live/tv_jejumbc/playlist.m3u8
 #EXTINF:-1 group-title="韩国KR",MBC Mokpo (목포 MBC) (720p) [Not 24/7]
@@ -813,8 +831,6 @@ http://5ddfc48289114.streamlock.net/CHsoom/LIVE/playist.m3u8
 http://173.208.234.146/live/nfws.m3u8
 #EXTINF:-1 group-title="广东荔枝网",广东珠江
 http://173.208.234.146/live/gdzj.m3u8
-#EXTINF:-1 group-title="广东荔枝网",广东体育
-http://173.208.234.146/live/gdty.m3u8
 #EXTINF:-1 group-title="广东荔枝网",广东新闻
 http://173.208.234.146/live/gdxw.m3u8
 #EXTINF:-1 group-title="广东荔枝网",广东民生
@@ -827,8 +843,6 @@ http://173.208.234.146/live/gdtvs4.m3u8
 http://173.208.234.146/live/gdtvs5.m3u8
 #EXTINF:-1 group-title="广东荔枝网",东莞新闻综合
 https://stream.sun0769.com/dgrtv1/mp4tv1_1500/index.m3u8
-#EXTINF:-1 group-title="广东荔枝网",韶关综合
-https://live.sgmsw.cn/hls/lhx1FUeZg/playlist.m3u8
 #EXTINF:-1 group-title="广东荔枝网",-汕尾综合
 https://iswtv.swrtv.com/live/xwzhpd.m3u8
 #EXTINF:-1 group-title="广东荔枝网",广州综合
@@ -867,8 +881,6 @@ http://38.75.136.137:98/gslb/dsdqpub/cctv11hd.m3u8?auth=testpub
 http://38.75.136.137:98/gslb/dsdqpub/cctv12hd.m3u8?auth=testpub
 #EXTINF:-1 group-title="咪咕央视2",CCTV-13HD
 http://38.75.136.137:98/gslb/dsdqpub/cctv13hd.m3u8?auth=testpub
-#EXTINF:-1 group-title="咪咕央视2",CCTV-14HD
-http://38.75.136.137:98/gslb/dsdqpub/cctv14hd.m3u8?auth=testpub
 #EXTINF:-1 group-title="咪咕央视2",CCTV-16HD
 http://38.75.136.137:98/gslb/dsdqpub/cctv16hd.m3u8?auth=testpub
 #EXTINF:-1 group-title="咪咕央视2",CCTV-17HD
@@ -919,8 +931,6 @@ http://38.75.136.137:98/gslb/dsdqpub/lgs.m3u8?auth=testpub
 http://38.75.136.137:98/gslb/dsdqpub/fxzl.m3u8?auth=testpub
 #EXTINF:-1 group-title="咪咕央视2",国学频道
 http://38.75.136.137:98/gslb/dsdqpub/gxpd.m3u8?auth=testpub
-#EXTINF:-1 group-title="咪咕央视2",天元围棋
-http://38.75.136.137:98/gslb/dsdqpub/gztywq.m3u8?auth=testpub
 #EXTINF:-1 group-title="咪咕央视2",优漫卡通
 http://38.75.136.137:98/gslb/dsdqpub/ymkt.m3u8?auth=testpub
 #EXTINF:-1 group-title="咪咕央视2",北京纪实科教
@@ -995,6 +1005,8 @@ http://38.75.136.137:98/gslb/dsdqpub/xmws.m3u8?auth=testpub
 http://38.75.136.137:98/gslb/dsdqpub/ynwshd.m3u8?auth=testpub
 #EXTINF:-1 group-title="咪咕央视2",浙江卫视HD
 http://38.75.136.137:98/gslb/dsdqpub/zjwshd.m3u8?auth=testpub
+#EXTINF:-1 group-title="咪咕央视2",重庆少儿
+http://38.75.136.137:98/gslb/dsdqpub/cqse.m3u8?auth=testpub
 #EXTINF:-1 group-title="咪咕央视2",广东新闻
 http://38.75.136.137:98/gslb/dsdqpub/gdxw.m3u8?auth=testpub
 #EXTINF:-1 group-title="咪咕央视2",广东珠江
@@ -1037,8 +1049,6 @@ http://38.75.136.137:98/gslb/dsdqpub/gxyd.m3u8?auth=testpub
 http://38.75.136.137:98/gslb/dsdqpub/gxys.m3u8?auth=testpub
 #EXTINF:-1 group-title="咪咕央视2",广西综艺旅游
 http://38.75.136.137:98/gslb/dsdqpub/gxzy.m3u8?auth=testpub
-#EXTINF:-1 group-title="咪咕央视2",青岛影视频道
-http://38.75.136.137:98/gslb/dsdqpub/sdqdtv3.m3u8?auth=testpub
 #EXTINF:-1 group-title="咪咕央视2",天津新闻
 http://38.75.136.137:98/gslb/dsdqpub/tjtv1.m3u8?auth=testpub
 #EXTINF:-1 group-title="咪咕央视2",天津文艺
@@ -1365,6 +1375,8 @@ http://107.150.60.122/live/gdzj.m3u8
 http://107.150.60.122/live/gdjjkt.m3u8
 #EXTINF:-1 group-title="咪咕央视2",广东少儿
 http://107.150.60.122/live/gdtvs5.m3u8
+#EXTINF:-1 group-title="咪咕央视2",广东体育
+http://107.150.60.122/live/gdty.m3u8
 #EXTINF:-1 group-title="咪咕央视2",广东民生
 http://107.150.60.122/live/gdgg.m3u8
 #EXTINF:-1 group-title="咪咕央视2",广西影视
@@ -1469,8 +1481,6 @@ http://192.151.150.154/live/lgs.m3u8
 http://192.151.150.154/live/fxzl.m3u8
 #EXTINF:-1 group-title="咪咕央视2",国学频道
 http://192.151.150.154/live/gxpd.m3u8
-#EXTINF:-1 group-title="咪咕央视2",天元围棋
-http://192.151.150.154/live/gztywq.m3u8
 #EXTINF:-1 group-title="咪咕央视2",优漫卡通
 http://192.151.150.154/live/ymkt.m3u8
 #EXTINF:-1 group-title="咪咕央视2",北京纪实科教
@@ -1573,8 +1583,6 @@ http://192.151.150.154/live/jlds.m3u8
 http://192.151.150.154/live/jlfz.m3u8
 #EXTINF:-1 group-title="咪咕央视2",吉林生活
 http://192.151.150.154/live/jlsh.m3u8
-#EXTINF:-1 group-title="咪咕央视2",新疆汉语影视
-http://192.151.150.154/live/xjtv6.m3u8
 #EXTINF:-1 group-title="咪咕央视2",江西少儿家庭
 http://192.151.150.154/live/jxtv6.m3u8
 #EXTINF:-1 group-title="咪咕央视2",江西新闻频道
@@ -1601,6 +1609,8 @@ http://198.204.228.26/live/cctv6hd.m3u8
 http://198.204.228.26/live/cctv7hd.m3u8
 #EXTINF:-1 group-title="咪咕央视2",CCTV-8HD
 http://198.204.228.26/live/cctv8hd.m3u8
+#EXTINF:-1 group-title="咪咕央视2",CCTV-9HD
+http://198.204.228.26/live/cctv9hd.m3u8
 #EXTINF:-1 group-title="咪咕央视2",CCTV-10HD
 http://198.204.228.26/live/cctv10hd.m3u8
 #EXTINF:-1 group-title="咪咕央视2",CCTV-11HD
@@ -1793,6 +1803,8 @@ http://173.208.212.130:8181/720p/cctv6.m3u8
 http://173.208.212.130:8181/720p/cctv7.m3u8
 #EXTINF:-1 group-title="咪咕央视2",CCTV-8电视剧
 http://173.208.212.130:8181/720p/cctv8.m3u8
+#EXTINF:-1 group-title="咪咕央视2",CCTV-9纪录
+http://173.208.212.130:8181/720p/cctv9.m3u8
 #EXTINF:-1 group-title="咪咕央视2",CCTV-10科教
 http://173.208.212.130:8181/720p/cctv10.m3u8
 #EXTINF:-1 group-title="咪咕央视2",CCTV-11戏曲
@@ -1805,8 +1817,8 @@ http://173.208.212.130:8181/720p/cctv15.m3u8
 http://173.208.212.130:8181/720p/cctv16.m3u8
 #EXTINF:-1 group-title="咪咕央视2",CCTV-17农业农村
 http://173.208.212.130:8181/720p/cctv17.m3u8
-#EXTINF:-1 group-title="咪咕央视2",CCTV-4K超高清
-http://173.208.212.130:8181/720p/cctv4k.m3u8
+#EXTINF:-1 group-title="咪咕央视2",CCTV-5+HD
+http://173.208.212.130:8181/720p/cctv5p.m3u8
 #EXTINF:-1 group-title="咪咕央视2",CCTV-第一剧场
 http://173.208.212.130:8181/720p/dyjc.m3u8
 #EXTINF:-1 group-title="咪咕央视2",CCTV-风云剧场
@@ -1845,6 +1857,8 @@ http://173.208.212.130:8181/1080p/cctv6.m3u8
 http://173.208.212.130:8181/1080p/cctv7.m3u8
 #EXTINF:-1 group-title="咪咕央视2",CCTV-8电视剧
 http://173.208.212.130:8181/1080p/cctv8.m3u8
+#EXTINF:-1 group-title="咪咕央视2",CCTV-9纪录
+http://173.208.212.130:8181/1080p/cctv9.m3u8
 #EXTINF:-1 group-title="咪咕央视2",CCTV-10科教
 http://173.208.212.130:8181/1080p/cctv10.m3u8
 #EXTINF:-1 group-title="咪咕央视2",CCTV-11戏曲
@@ -1895,6 +1909,8 @@ http://sagrad.org:8181/3m1080p/cctv6.m3u8
 http://sagrad.org:8181/3m1080p/cctv7.m3u8
 #EXTINF:-1 group-title="咪咕央视2",CCTV-8电视剧
 http://sagrad.org:8181/3m1080p/cctv8.m3u8
+#EXTINF:-1 group-title="咪咕央视2",CCTV-9纪录
+http://sagrad.org:8181/3m1080p/cctv9.m3u8
 #EXTINF:-1 group-title="咪咕央视2",CCTV-10科教
 http://sagrad.org:8181/3m1080p/cctv10.m3u8
 #EXTINF:-1 group-title="咪咕央视2",CCTV-11戏曲
@@ -1943,8 +1959,6 @@ http://sagrad.org:8181/3m1080p/snws.m3u8
 http://sagrad.org:8181/3m1080p/ahws.m3u8
 #EXTINF:-1 group-title="咪咕央视2",北京卫视
 http://sagrad.org:8181/3m1080p/bjws.m3u8
-#EXTINF:-1 group-title="咪咕央视2",黑龙江卫视
-http://sagrad.org:8181/3m1080p/hljws.m3u8
 #EXTINF:-1 group-title="咪咕央视2",江西卫视
 http://sagrad.org:8181/3m1080p/jxws.m3u8
 #EXTINF:-1 group-title="咪咕央视2",辽宁卫视
@@ -2115,12 +2129,12 @@ http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_JILIN-HQ/G_JILIN-HQ.m3u8
 http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_XIAMEN/G_XIAMEN.m3u8
 #EXTINF:-1 group-title="北京银河",深圳卫视
 http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_SHENZHEN-HQ/G_SHENZHEN-HQ.m3u8
-#EXTINF:-1 group-title="北京银河",北京卫视
-http://43.132.81.161:80/brtv-play.v.btime.com/live/btv_sn_20170706_s1.m3u8
 #EXTINF:-1 group-title="北京银河",BRTV纪实科教
 http://43.132.81.161:80/brtv-play.v.btime.com/live/btv_sn_20170706_s3.m3u8
-#EXTINF:-1 group-title="北京银河",卡酷少儿
-http://43.132.81.161:80/brtv-play.v.btime.com/live/btv_sn_20170706_s10.m3u8
+#EXTINF:-1 group-title="北京银河",BRTV财经
+http://43.132.81.161:80/brtv-play.v.btime.com/live/btv_sn_20170706_s5.m3u8
+#EXTINF:-1 group-title="北京银河",BRTV新闻
+http://43.132.81.161:80/brtv-play.v.btime.com/live/btv_sn_20170706_s9.m3u8
 #EXTINF:-1 group-title="北京银河",名侦探柯南剧场版
 http://footyun.top:35455/huya/30080236
 #EXTINF:-1 group-title="北京银河",星辰变
@@ -2145,10 +2159,6 @@ http://footyun.top:35455/huya/24634408
 http://footyun.top:35455/huya/11213191
 #EXTINF:-1 group-title="北京银河",家有儿女
 http://footyun.top:35455/huya/30335591
-#EXTINF:-1 group-title="北京银河",扫黄先锋
-http://footyun.top:35455/huya/29465855
-#EXTINF:-1 group-title="北京银河",妙手仁心
-http://footyun.top:35455/huya/29465853
 #EXTINF:-1 group-title="北京银河",我们可爱的程程
 https://live.ottiptv.cc/douyu/329667
 #EXTINF:-1 group-title="北京银河",怡宝妹妹丶
@@ -2193,48 +2203,54 @@ https://live.ottiptv.cc/douyu/9963926
 https://live.ottiptv.cc/douyu/9412287
 #EXTINF:-1 group-title="北京银河",警察局从头看
 https://live.ottiptv.cc/douyu/12910048
+#EXTINF:-1 group-title="北京银河",小朋友可爱到家了
+https://live.ottiptv.cc/yy/1354930887
+#EXTINF:-1 group-title="北京银河",国产爆剧-狂飙
+https://live.ottiptv.cc/yy/1354936131
+#EXTINF:-1 group-title="北京银河",紧急营救
+https://live.ottiptv.cc/yy/1354926676
+#EXTINF:-1 group-title="北京银河",宰相刘罗锅
+https://live.ottiptv.cc/yy/1382745191
+#EXTINF:-1 group-title="北京银河",易中天品三国
+https://live.ottiptv.cc/yy/1354931498
+#EXTINF:-1 group-title="北京银河",YY用户
+https://live.ottiptv.cc/yy/1382851146
+#EXTINF:-1 group-title="北京银河",高分港剧合集
+https://live.ottiptv.cc/yy/1382735542
+#EXTINF:-1 group-title="北京银河",华子系列
+https://live.ottiptv.cc/yy/1354888726
+#EXTINF:-1 group-title="北京银河",YY用户
+https://live.ottiptv.cc/yy/1382851590
+#EXTINF:-1 group-title="北京银河",爆笑小品大合集
+https://live.ottiptv.cc/yy/1382736821
+#EXTINF:-1 group-title="北京银河",三国演义94年经典版
+https://live.ottiptv.cc/yy/1354936241
+#EXTINF:-1 group-title="北京银河",张国荣与周润发的兄弟情
+https://live.ottiptv.cc/yy/1354930961
+#EXTINF:-1 group-title="北京银河",知否知否应是绿肥红瘦
+https://live.ottiptv.cc/yy/1354936134
+#EXTINF:-1 group-title="北京银河",YY用户
+https://live.ottiptv.cc/yy/1382746276
+#EXTINF:-1 group-title="北京银河",监狱风云2
+https://live.ottiptv.cc/yy/1354933540
+#EXTINF:-1 group-title="北京银河",变形金刚
+https://live.ottiptv.cc/yy/1382736803
+#EXTINF:-1 group-title="北京银河",老广的味道-美食之旅
+https://live.ottiptv.cc/yy/1354932375
+#EXTINF:-1 group-title="北京银河",欢乐集结号3
+https://live.ottiptv.cc/yy/1382736822
+#EXTINF:-1 group-title="北京银河",炊事班的故事
+https://live.ottiptv.cc/yy/1382749901
 #EXTINF:-1 group-title="北京银河",娘亲舅大
 https://live.ottiptv.cc/yy/1354932360
 #EXTINF:-1 group-title="北京银河",蔡明春晚小品
 https://live.ottiptv.cc/yy/1354936177
-#EXTINF:-1 group-title="北京银河",热血狂战燃爆全场
-https://live.ottiptv.cc/yy/1382749918
-#EXTINF:-1 group-title="北京银河",YY用户
-https://live.ottiptv.cc/yy/1382851602
-#EXTINF:-1 group-title="北京银河",YY用户
-https://live.ottiptv.cc/yy/1382745099
-#EXTINF:-1 group-title="北京银河",你是我的荣耀
-https://live.ottiptv.cc/yy/1354931488
-#EXTINF:-1 group-title="北京银河",YY用户
-https://live.ottiptv.cc/yy/1382736917
-#EXTINF:-1 group-title="北京银河",军火大劫案惊险夺械
-https://live.ottiptv.cc/yy/1354932379
-#EXTINF:-1 group-title="北京银河",不欺不遇邂逅良缘
-https://live.ottiptv.cc/yy/1354932405
-#EXTINF:-1 group-title="北京银河",夺面双雄
-https://live.ottiptv.cc/yy/1354932441
 #EXTINF:-1 group-title="北京银河",灭绝
 https://live.ottiptv.cc/yy/1354889042
-#EXTINF:-1 group-title="北京银河",�宓捌姹�爆笑冒险
-https://live.ottiptv.cc/yy/1382745094
-#EXTINF:-1 group-title="北京银河",经典反转之战
-https://live.ottiptv.cc/yy/1382736861
-#EXTINF:-1 group-title="北京银河",小鬼特工全家冒险
-https://live.ottiptv.cc/yy/1382736799
-#EXTINF:-1 group-title="北京银河",看底层打工人逆袭翻身
-https://live.ottiptv.cc/yy/1382745190
 #EXTINF:-1 group-title="北京银河",经典影视剧
 https://live.ottiptv.cc/yy/1353454489
-#EXTINF:-1 group-title="北京银河",豪哥带我们发财
-https://live.ottiptv.cc/yy/23402146
-#EXTINF:-1 group-title="北京银河",经典抗战剧
-https://live.ottiptv.cc/yy/1354555195
 #EXTINF:-1 group-title="北京银河",水浒传
 https://live.ottiptv.cc/yy/1353873252
-#EXTINF:-1 group-title="北京银河",83射雕英雄传
-https://live.ottiptv.cc/yy/1354210357
-#EXTINF:-1 group-title="北京银河",经典鬼片3000部
-https://live.ottiptv.cc/yy/29460894
 #EXTINF:-1 group-title="北京银河",小甜甜鹊刀门
 https://live.ottiptv.cc/yy/1354689861
 #EXTINF:-1 group-title="北京银河",靓剑
@@ -2569,16 +2585,12 @@ https://vip1.slbfsl.com/20220818/G8xaGLd7/index.m3u8
 https://vip1.slbfsl.com/20220818/BN5TvwMw/index.m3u8
 #EXTINF:-1 group-title="私密频道_169169",FC2PPV-1233604
 https://vip1.slbfsl.com/20220818/jqKkWyyd/index.m3u8
-#EXTINF:-1 group-title="私密频道_169169",FC2PPV-1244083
-https://vip1.slbfsl.com/20220818/iOoPY6MR/index.m3u8
 #EXTINF:-1 group-title="私密频道_169169",FC2PPV-1233280
 https://vip1.slbfsl.com/20220818/KgBwuuXd/index.m3u8
 #EXTINF:-1 group-title="私密频道_169169",FC2PPV-1244053
 https://vip1.slbfsl.com/20220818/OIBBm9oz/index.m3u8
 #EXTINF:-1 group-title="私密频道_169169",FC2PPV-1243939
 https://vip1.slbfsl.com/20220818/9imKQSIQ/index.m3u8
-#EXTINF:-1 group-title="私密频道_169169",Carib040410-339
-https://vip1.slbfsl.com/20220818/KWTP14NJ/index.m3u8
 #EXTINF:-1 group-title="私密频道_169169",FC2PPV-1230596
 https://vip1.slbfsl.com/20220818/3GWCglie/index.m3u8
 #EXTINF:-1 group-title="私密频道_169169",FC2PPV-1243928
@@ -2619,18 +2631,28 @@ https://vip2.slbfsl.com/20230415/RSp2pn9f/index.m3u8
 https://vip2.slbfsl.com/20230415/6lR5y7D0/index.m3u8
 #EXTINF:-1 group-title="私密频道_169169",今日のために綺麗
 https://vip2.slbfsl.com/20230415/TV5VyE6L/index.m3u8
+#EXTINF:-1 group-title="私密频道_169169",結婚３年の真緒
+https://vip2.slbfsl.com/20230415/h95CMnNZ/index.m3u8
+#EXTINF:-1 group-title="私密频道_169169",今回のアマチ
+https://vip2.slbfsl.com/20230415/W5LBMlYf/index.m3u8
 #EXTINF:-1 group-title="私密频道_169169",就活ストレ
 https://vip2.slbfsl.com/20230416/c1TaSLkv/index.m3u8
+#EXTINF:-1 group-title="私密频道_169169",就職活動
+https://vip2.slbfsl.com/20230416/O0JpOhUs/index.m3u8
 #EXTINF:-1 group-title="私密频道_169169",精子は飲むも
 https://vip2.slbfsl.com/20230416/OAIZYX2r/index.m3u8
 #EXTINF:-1 group-title="私密频道_169169",出版-い
 https://vip2.slbfsl.com/20230418/qGTTAU0e/index.m3u8
 #EXTINF:-1 group-title="私密频道_169169",出版-川
 https://vip2.slbfsl.com/20230418/uSGccKt7/index.m3u8
+#EXTINF:-1 group-title="私密频道_169169",両穴を餌に誘
+https://vip2.slbfsl.com/20230418/etJ7qYBw/index.m3u8
 #EXTINF:-1 group-title="私密频道_169169",大橋優子
 https://vip2.slbfsl.com/20230418/KXcOJc28/index.m3u8
-#EXTINF:-1 group-title="私密频道_169169",出版
-https://vip2.slbfsl.com/20230419/DDaQtCFN/index.m3u8
+#EXTINF:-1 group-title="私密频道_169169",豊満ムラム
+https://vip2.slbfsl.com/20230418/xYPhVUeJ/index.m3u8
+#EXTINF:-1 group-title="私密频道_169169",炉輪カン
+https://vip2.slbfsl.com/20230419/ld5D7chj/index.m3u8
 #EXTINF:-1 group-title="私密频道_169169",小野寺梨紗
 https://vip2.slbfsl.com/20230419/X2DCy0vR/index.m3u8
 #EXTINF:-1 group-title="私密频道_169169",音梓無出2
@@ -2689,20 +2711,14 @@ https://vip2.slbfsl.com/20230412/kyPvblIB/index.m3u8
 https://vip2.slbfsl.com/20230412/KB7iJ7VF/index.m3u8
 #EXTINF:-1 group-title="私密频道_169169",优视_決悶
 https://vip2.slbfsl.com/20230412/1usMIlkd/index.m3u8
-#EXTINF:-1 group-title="私密频道_169169",优视_110回
-https://vip2.slbfsl.com/20230412/5Dl10uvg/index.m3u8
 #EXTINF:-1 group-title="私密频道_169169",优视_40發
 https://vip2.slbfsl.com/20230412/LUpb2w3Q/index.m3u8
-#EXTINF:-1 group-title="私密频道_169169",优视_回
-https://vip2.slbfsl.com/20230412/yTegVXCe/index.m3u8
 #EXTINF:-1 group-title="私密频道_169169",优视_連
 https://vip2.slbfsl.com/20230412/rb52u4bi/index.m3u8
 #EXTINF:-1 group-title="私密频道_169169",東京Gachiwakan
 https://vip2.slbfsl.com/20230410/Hovn0UcH/index.m3u8
 #EXTINF:-1 group-title="私密频道_169169",東熱治療
 https://vip2.slbfsl.com/20230410/isRQj64n/index.m3u8
-#EXTINF:-1 group-title="私密频道_169169",東京ホパト1
-https://vip2.slbfsl.com/20230410/AItFaYor/index.m3u8
 #EXTINF:-1 group-title="私密频道_169169",日本动漫1
 https://lbbf9.com/20191105/xAf8e6gN/index.m3u8
 #EXTINF:-1 group-title="私密频道_169169",日本动漫2
@@ -8041,3 +8057,5 @@ http://cc.xn--zoomm.com/short_m3u8/vbPsd5heefY%3D.m3u8
 http://cc.xn--zoomm.com/short_m3u8/BdOSNpc0r1c%3D.m3u8
 #EXTINF:-1 group-title="私密频道_169169",37
 http://cc.xn--zoomm.com/short_m3u8/duTZj8ZWdnA%3D.m3u8
+#EXTINF:-1 group-title="私密频道_169169",无中字3
+https://m3u8.40cdn.com/newhd/202310/652aaf0b37926f1bd8c37ec4/hls/index.m3u8
