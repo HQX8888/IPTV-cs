@@ -1,0 +1,6 @@
+# 本地直播源
+# 频道名,URL
+# 分组,#genre#
+
+# 央视频道,#genre#
+# CCTV1,http://example.com/cctv1.m3u8
