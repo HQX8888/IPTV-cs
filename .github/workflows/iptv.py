@@ -22,7 +22,7 @@ SOURCES_FILE = "sources.txt"
 OUTPUT_M3U = "best_sorted.m3u"
 OUTPUT_TXT = "best_sorted.txt"
 
-MIN_SPEED_KB = 80                     # 最低速度阈值（20 → 80，更严格）
+MIN_SPEED_KB = 150                     # 最低速度阈值（20 → 80，更严格）
 TIMEOUT = 15                          # 单条测速超时（秒）
 CONCURRENCY = 60                      # 并发数
 READ_BYTES = 50 * 1024                # 测速读取字节数（8KB → 50KB）
