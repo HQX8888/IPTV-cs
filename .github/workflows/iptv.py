@@ -1,19 +1,21 @@
 # ============================================================
-# IPTV 直播源自动测速合并脚本（严格版 + 保留原分组顺序 + 源名称 + 隐藏分组）
+# IPTV 直播源自动测速合并脚本
+# （严格版 + 保留原分组顺序 + 源名称 + 隐藏分组 + 本地源）
 #
 # 功能：
-#   1. sources.txt 支持 "名字|URL"、"名字,URL"、"纯URL" 三种写法
-#   2. 日志里按源名称显示拉取结果
-#   3. 记录原文件分组出现顺序，输出时按原顺序
-#   4. 严格测速：速度阈值 + m3u8 分片可达性验证
-#   5. 支持从 .github/workflows/hide_groups.txt 读取隐藏规则，
-#      匹配到的分组不会出现在输出文件里
-#   6. 同时输出 best_sorted.m3u 和 best_sorted.txt
-#   7. 顶部有可见的“更新时间”分组
+#   1. sources.txt 支持 "名字|URL"、"名字,URL"、"纯URL"
+#   2. local_sources.txt 支持 TVBox txt 格式，手动维护具体直播流地址
+#   3. 日志按源名称显示拉取结果
+#   4. 记录原文件分组出现顺序，输出时按原顺序
+#   5. 严格测速：速度阈值 + m3u8 分片可达性验证
+#   6. hide_groups.txt 配置隐藏分组
+#   7. 同时输出 best_sorted.m3u 和 best_sorted.txt
+#   8. 顶部有可见的“更新时间”分组
 # ============================================================
 
 import asyncio
 import re
+import os
 import fnmatch
 from urllib.parse import urljoin
 from collections import defaultdict, Counter
@@ -24,9 +26,10 @@ import aiohttp
 # ---------------------- 全局配置 ----------------------
 
 SOURCES_FILE = "sources.txt"
+LOCAL_SOURCES_FILE = "local_sources.txt"    # 本地直播源（手动维护）
 OUTPUT_M3U = "best_sorted.m3u"
 OUTPUT_TXT = "best_sorted.txt"
-HIDE_GROUPS_FILE = ".github/workflows/hide_groups.txt"   # 隐藏分组配置
+HIDE_GROUPS_FILE = ".github/workflows/hide_groups.txt"
 
 MIN_SPEED_KB = 80                     # 最低速度阈值
 TIMEOUT = 15                          # 单条测速超时（秒）
@@ -110,6 +113,7 @@ def parse_sources_line(line):
 # ---------------------- 下载远程源 ----------------------
 
 async def download_source(session, url):
+    """下载远程源文本，失败返回空字符串，不影响其他源。"""
     try:
         async with session.get(
             url,
@@ -127,6 +131,10 @@ async def download_source(session, url):
 # ---------------------- 解析 m3u ----------------------
 
 def parse_m3u(text, base_url):
+    """
+    解析标准 m3u / m3u8。
+    分组提取支持多种属性名和引号写法。
+    """
     entries = []
     extinf = None
     for line in [l.strip() for l in text.splitlines() if l.strip()]:
@@ -163,12 +171,19 @@ def parse_m3u(text, base_url):
 # ---------------------- 解析 txt ----------------------
 
 def parse_txt(text, base_url):
+    """
+    解析 TVBox / DIYP 风格的 txt。
+    分组标记只认行尾的 ,genre# / ,#genre#，避免 URL 含 genre# 的频道行被误判。
+    base_url 为空字符串时（本地源），相对路径会被跳过。
+    """
     entries = []
     group = "未分组"
     for raw in text.splitlines():
         line = raw.strip()
         if not line:
             continue
+
+        # 分组标记行：行尾必须是 ,genre# 或 ,#genre#（允许中文逗号、空格）
         if re.search(r"[,，|]\s*#?genre#\s*$", line, re.IGNORECASE):
             m = re.match(r"^\s*(.*?)\s*[,，|]\s*#?genre#", line, re.IGNORECASE)
             if m:
@@ -176,8 +191,12 @@ def parse_txt(text, base_url):
                 if g and not g.startswith("#"):
                     group = g
             continue
+
+        # 普通注释跳过
         if line.startswith("#"):
             continue
+
+        # 频道名 + URL
         parts = re.split(r"[,|]\s*", line, maxsplit=1)
         if len(parts) == 2 and parts[1].startswith("http"):
             name, url = parts[0].strip(), parts[1].strip()
@@ -185,19 +204,26 @@ def parse_txt(text, base_url):
             name, url = "未命名", line
         else:
             continue
+
         if not url.startswith("http"):
+            if not base_url:
+                # 本地源没有基准 URL，相对路径无法解析，跳过
+                continue
             url = urljoin(base_url, url)
+
         entries.append({
             "name": name, "url": url,
             "extinf": f'#EXTINF:-1 group-title="{group}",{name}',
             "group": group,
         })
+
     return entries
 
 
 # ---------------------- 自动识别 ----------------------
 
 def parse_source(text, base_url):
+    """出现 #EXTM3U / #EXTINF 视为 m3u，否则按 txt 处理。"""
     if "#EXTM3U" in text or "#EXTINF" in text:
         return parse_m3u(text, base_url)
     return parse_txt(text, base_url)
@@ -206,6 +232,7 @@ def parse_source(text, base_url):
 # ---------------------- 从 m3u8 提取第一个分片 ----------------------
 
 def extract_segment(m3u8_text, base_url):
+    """从 m3u8 文本中提取第一个分片地址（.ts / .m4s / 子 m3u8）。"""
     for line in m3u8_text.splitlines():
         line = line.strip()
         if line and not line.startswith("#"):
@@ -216,6 +243,13 @@ def extract_segment(m3u8_text, base_url):
 # ---------------------- 单条测速（严格版） ----------------------
 
 async def test_stream(session, entry):
+    """
+    严格测速逻辑：
+      - 读到不满 READ_BYTES 且内容是 #EXTM3U 开头：m3u8 索引
+        → 解析第一个分片，验证分片返回 200 且能读到数据
+      - 读到不满 READ_BYTES 但不是索引：小文本/错误页 → 淘汰
+      - 读满 READ_BYTES：真流 → 按 MIN_SPEED_KB 判
+    """
     try:
         start = asyncio.get_event_loop().time()
         async with session.get(
@@ -296,6 +330,7 @@ async def test_stream(session, entry):
 # ---------------------- 写 m3u ----------------------
 
 def write_m3u(entries, now_str):
+    """输出标准 m3u，顶部带可见的“更新时间”伪频道。"""
     with open(OUTPUT_M3U, "w", encoding="utf-8") as f:
         f.write("#EXTM3U\n")
         f.write(
@@ -312,6 +347,12 @@ def write_m3u(entries, now_str):
 # ---------------------- 写 txt（保留原分组顺序） ----------------------
 
 def write_txt(entries, now_str, group_order=None):
+    """
+    按分组输出 TVBox / DIYP 格式。
+    - group_order 不为 None：分组之间按原文件顺序输出
+    - 分组内部：条目按 ok 列表顺序（速度降序）
+    - 测速后没有可用源的分组不输出
+    """
     groups = defaultdict(list)
     for e in entries:
         groups[e.get("group") or "未分组"].append(e)
@@ -338,7 +379,7 @@ def write_txt(entries, now_str, group_order=None):
 # ---------------------- 主流程 ----------------------
 
 async def main():
-    # 读取源清单
+    # 读取远程源清单
     source_items = []
     try:
         with open(SOURCES_FILE, encoding="utf-8") as f:
@@ -366,7 +407,7 @@ async def main():
         print("[隐藏分组] 未配置隐藏规则（hide_groups.txt 不存在或为空）")
 
     async with aiohttp.ClientSession() as session:
-        # 1) 下载解析
+        # 1) 下载并解析远程源
         all_entries = []
         for name, su in source_items:
             print(f"[拉取] {name}: {su}")
@@ -375,6 +416,24 @@ async def main():
             g_cnt = Counter(e.get("group", "未分组") for e in entries)
             print(f"        解析到 {len(entries)} 条，{len(g_cnt)} 个分组")
             all_entries.extend(entries)
+
+        # 1.2) 解析本地源文件（手动维护的具体直播流地址）
+        if os.path.exists(LOCAL_SOURCES_FILE):
+            try:
+                with open(LOCAL_SOURCES_FILE, encoding="utf-8") as f:
+                    local_text = f.read()
+                local_entries = parse_txt(local_text, "")
+                if local_entries:
+                    g_cnt = Counter(e.get("group", "未分组") for e in local_entries)
+                    print(f"[本地源] {LOCAL_SOURCES_FILE}")
+                    print(f"        解析到 {len(local_entries)} 条，{len(g_cnt)} 个分组")
+                    all_entries.extend(local_entries)
+                else:
+                    print(f"[本地源] {LOCAL_SOURCES_FILE} 中没有有效条目")
+            except Exception as e:
+                print(f"[本地源] 读取 {LOCAL_SOURCES_FILE} 失败: {e}")
+        else:
+            print(f"[本地源] 未找到 {LOCAL_SOURCES_FILE}，跳过")
 
         # 1.5) 分组统计
         group_counts = Counter(e.get("group", "未分组") for e in all_entries)
@@ -392,7 +451,7 @@ async def main():
                 group_order.append(g)
         print(f"[分组顺序] 原文件顺序：{group_order[:15]}{'...' if len(group_order) > 15 else ''}")
 
-        # 2) URL 去重
+        # 2) URL 去重（远程源和本地源之间也会去重，先出现的优先保留）
         seen = set()
         unique_entries = []
         for e in all_entries:
@@ -425,6 +484,7 @@ async def main():
             hidden = before - len(ok)
             print(f"[隐藏分组] 过滤掉 {hidden} 条，剩余 {len(ok)} 条")
 
+        # 4.2) 失败原因统计
         print(
             f"[失败原因] HTTP状态异常={FAIL_REASONS['http_status']} "
             f"超时={FAIL_REASONS['timeout']} "
@@ -439,7 +499,7 @@ async def main():
         for g, cnt in ok_group_counts.most_common(20):
             print(f"    {g}: {cnt}")
 
-        # 5) 北京时间
+        # 5) 北京时间字符串（不依赖 runner 系统时区）
         tz_cn = timezone(timedelta(hours=8))
         now_str = datetime.now(tz_cn).strftime("%Y-%m-%d %H:%M:%S")
 
