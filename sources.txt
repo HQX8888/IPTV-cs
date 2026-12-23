@@ -13,4 +13,5 @@
 # 备用源B|https://raw.githubusercontent.com/xxx/yyy/main/source2.txt
 # https://raw.githubusercontent.com/zzz/www/main/old.txt
 # ============================================================
-电视多接口|https://tvv.tw/raw.githubusercontent.com/fafa002/yf2025/main/yiyifafa.txt
+易发接口169169|https://tvv.tw/raw.githubusercontent.com/fafa002/yf2025/main/yiyifafa.txt
+BOX接口|https://wget.la/https://raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt
